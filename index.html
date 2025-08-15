@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滄浪科技打卡系統</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<style>
+  body { position: relative; }
+  #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; }
+  .modal.show { display:flex; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 min-h-screen flex items-center justify-center">
+  <div id="particles-js"></div>
+  <div class="bg-white bg-opacity-90 rounded-2xl shadow-2xl p-8 w-full max-w-md">
+    <h1 class="text-3xl font-bold text-center text-fuchsia-600 mb-2">滄浪科技打卡系統</h1>
+    <div id="welcomeMsg" class="text-center text-md text-gray-700 mb-4"></div>
+    <div id="currentTime" class="text-center text-lg font-semibold text-cyan-600 mb-8"></div>
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <button id="checkInBtn" class="bg-fuchsia-500 hover:bg-fuchsia-700 text-white py-3 rounded-lg">上班打卡</button>
+      <button id="checkOutBtn" class="bg-lime-500 hover:bg-lime-700 text-white py-3 rounded-lg">下班打卡</button>
+      <button id="makeUpBtn" class="bg-rose-500 hover:bg-rose-700 text-white py-3 rounded-lg col-span-2">申請補打卡</button>
+      <button id="leaveBtn" class="bg-amber-500 hover:bg-amber-700 text-white py-3 rounded-lg col-span-2">申請請假</button>
+    </div>
+    <div class="flex flex-col gap-4">
+      <button id="historyBtn" class="bg-cyan-500 hover:bg-cyan-700 text-white py-2 rounded-lg">查看歷史紀錄</button>
+      <button id="addPersonBtn" class="bg-emerald-500 hover:bg-emerald-700 text-white py-2 rounded-lg">新增人員</button>
+    </div>
+    <div id="status" class="mt-6 text-center text-sm text-gray-700"></div>
+  </div>
+
+  <!-- 通用 Modal -->
+  <div id="modal" class="modal">
+    <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+      <h2 id="modalTitle" class="text-lg font-bold mb-4"></h2>
+      <div id="modalContent" class="space-y-4"></div>
+      <div class="text-right mt-4">
+        <button id="closeModal" class="px-4 py-2 bg-gray-300 rounded">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 粒子背景特效
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 80 },
+        color: { value: ['#00f5d4', '#f15bb5', '#fee440', '#00bbf9'] },
+        shape: { type: 'circle' },
+        opacity: { value: 0.7, random: true },
+        size: { value: 3, random: true },
+        move: { enable: true, speed: 2, random: true }
+      }
+    });
+
+    const currentTimeEl = document.getElementById('currentTime');
+    const welcomeMsgEl = document.getElementById('welcomeMsg');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    let employeeName = localStorage.getItem('employeeName') || '';
+    if (employeeName) {
+      welcomeMsgEl.textContent = `Hello, ${employeeName}! 歡迎使用打卡系統`;
+    }
+
+    function updateTime(){
+      const now = new Date();
+      currentTimeEl.textContent = now.toLocaleString();
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    function showModal(title, contentHtml){
+      modalTitle.textContent = title;
+      modalContent.innerHTML = contentHtml;
+      modal.classList.add('show');
+    }
+
+    function showSuccess(message){
+      showModal('提交成功', `<p>${message}</p>`);
+    }
+
+    closeModalBtn.addEventListener('click', () => modal.classList.remove('show'));
+    modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('show'); });
+
+    document.getElementById('checkInBtn').addEventListener('click',()=>{
+      showSuccess('上班打卡成功！');
+    });
+    document.getElementById('checkOutBtn').addEventListener('click',()=>{
+      showSuccess('下班打卡成功！');
+    });
+    document.getElementById('makeUpBtn').addEventListener('click',()=>{
+      showModal('申請補打卡', '<label>日期:<input type="date" class="border p-1 w-full"></label><label>時間:<input type="time" class="border p-1 w-full"></label><button id="submitMakeUp" class="mt-2 px-4 py-2 bg-rose-500 text-white rounded">提交</button>');
+      setTimeout(()=>{
+        document.getElementById('submitMakeUp').addEventListener('click',()=>{
+          showSuccess('補打卡申請已提交！');
+        });
+      },0);
+    });
+    document.getElementById('leaveBtn').addEventListener('click',()=>{
+      showModal('申請請假', '<label>開始日期:<input type="date" class="border p-1 w-full"></label><label>結束日期:<input type="date" class="border p-1 w-full"></label><label>請假原因:<textarea class="border p-1 w-full"></textarea></label><button id="submitLeave" class="mt-2 px-4 py-2 bg-amber-500 text-white rounded">提交</button>');
+      setTimeout(()=>{
+        document.getElementById('submitLeave').addEventListener('click',()=>{
+          showSuccess('請假申請已提交！');
+        });
+      },0);
+    });
+    document.getElementById('historyBtn').addEventListener('click',()=>{
+      showModal('歷史紀錄', '<ul><li>2025/08/15 上班打卡</li><li>2025/08/14 下班打卡</li></ul>');
+    });
+    document.getElementById('addPersonBtn').addEventListener('click',()=>{
+      showModal('新增人員', '<label>姓名:<input type="text" id="empName" class="border p-1 w-full"></label><label>到職日期:<input type="date" class="border p-1 w-full"></label><button id="submitPerson" class="mt-2 px-4 py-2 bg-emerald-500 text-white rounded">提交</button>');
+      setTimeout(()=>{
+        document.getElementById('submitPerson').addEventListener('click',()=>{
+          const nameInput = document.getElementById('empName').value.trim();
+          if(nameInput){
+            localStorage.setItem('employeeName', nameInput);
+            welcomeMsgEl.textContent = `Hello, ${nameInput}! 歡迎使用打卡系統`;
+          }
+          showSuccess('新員工資料已提交！');
+        });
+      },0);
+    });
+  </script>
+</body>
+</html>
